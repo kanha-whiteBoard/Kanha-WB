@@ -101,10 +101,37 @@
       background-color: var(--panel-border);
     }
 
+    /* Color Swatches Palette */
+    .palette {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .color-swatch {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px var(--panel-border);
+      transition: all 0.2s ease;
+    }
+
+    .color-swatch:hover {
+      transform: scale(1.15);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .color-swatch.active {
+      transform: scale(1.2);
+      box-shadow: 0 0 0 2px var(--primary);
+    }
+
     .color-picker-wrapper {
       position: relative;
-      width: 28px;
-      height: 28px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       overflow: hidden;
       border: 2px solid #ffffff;
@@ -114,7 +141,7 @@
     }
 
     .color-picker-wrapper:hover {
-      transform: translateY(-2px);
+      transform: scale(1.1);
       box-shadow: var(--shadow-hover);
     }
 
@@ -161,7 +188,7 @@
 
     input[type="range"] {
       -webkit-appearance: none;
-      width: 70px;
+      width: 60px;
       height: 4px;
       border-radius: 2px;
       background: #cbd5e1;
@@ -310,7 +337,16 @@
     <div class="divider"></div>
 
     <div class="tool-group">
-      <div class="color-picker-wrapper" title="Choose Line Color">
+      <div class="palette">
+        <div class="color-swatch active" data-color="#0f172a" style="background-color: #0f172a;" title="Slate Black"></div>
+        <div class="color-swatch" data-color="#2563eb" style="background-color: #2563eb;" title="Vibrant Blue"></div>
+        <div class="color-swatch" data-color="#059669" style="background-color: #059669;" title="Emerald Green"></div>
+        <div class="color-swatch" data-color="#dc2626" style="background-color: #dc2626;" title="Coral Red"></div>
+        <div class="color-swatch" data-color="#7c3aed" style="background-color: #7c3aed;" title="Purple"></div>
+        <div class="color-swatch" data-color="#eab308" style="background-color: #eab308;" title="Neon Yellow"></div>
+      </div>
+
+      <div class="color-picker-wrapper" title="Custom Color">
         <input type="color" id="colorPicker" value="#0f172a">
       </div>
 
@@ -339,7 +375,7 @@
         <span>Text</span>
       </button>
       <button id="eraseBtn" title="Eraser">
-        <svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+        <svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 2.5-1 3.4 0L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
         <span>Erase</span>
       </button>
     </div>
@@ -385,6 +421,7 @@
 
     const newBoardBtn = document.getElementById('newBoardBtn');
     const colorPicker = document.getElementById('colorPicker');
+    const swatches = document.querySelectorAll('.color-swatch');
     const penTypeSelect = document.getElementById('penTypeSelect');
     const lineWidthInput = document.getElementById('lineWidth');
     const sizeDisplay = document.getElementById('sizeDisplay');
@@ -761,11 +798,32 @@
       }
     });
 
-    colorPicker.addEventListener('input', (e) => {
-      currentColor = e.target.value;
-      if (currentMode === 'erase') setMode('draw');
+    // Swatches & Color selection
+    swatches.forEach(swatch => {
+      swatch.addEventListener('click', () => {
+        swatches.forEach(s => s.classList.remove('active'));
+        swatch.classList.add('active');
+        currentColor = swatch.getAttribute('data-color');
+        colorPicker.value = currentColor;
+        
+        // Auto unselect eraser on color selection
+        if (currentMode === 'erase') {
+          setMode('draw');
+        }
+      });
     });
 
+    colorPicker.addEventListener('input', (e) => {
+      currentColor = e.target.value;
+      swatches.forEach(s => s.classList.remove('active'));
+      
+      // Auto unselect eraser on color selection
+      if (currentMode === 'erase') {
+        setMode('draw');
+      }
+    });
+
+    // Pen type dropdown selection automatically turns off eraser
     penTypeSelect.addEventListener('change', (e) => {
       currentPenType = e.target.value;
       setMode('draw');

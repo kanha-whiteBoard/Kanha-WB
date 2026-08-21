@@ -3,96 +3,218 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Infinite Whiteboard</title>
+  <title>Kanha Whiteboard</title>
+  <link rel="icon" type="image/png" href="favicon.png">
+  <meta name="google-site-verification" content="4F5oY17QHzxxEuLHAk_KVVy4QTKL3F2bMMgd8yzsJsc" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  
   <style>
+    :root {
+      --bg-main: #0f172a;
+      --panel-bg: rgba(30, 41, 59, 0.85);
+      --panel-border: rgba(255, 255, 255, 0.1);
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --accent-danger: #ef4444;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --btn-bg: rgba(255, 255, 255, 0.05);
+      --btn-hover: rgba(255, 255, 255, 0.12);
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+    }
+
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
     }
 
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
-      background-color: #e5e7eb;
+      background-color: #f1f5f9;
       display: flex;
       flex-direction: column;
       height: 100vh;
       touch-action: none;
     }
 
-    .toolbar {
-      background-color: #ffffff;
-      padding: 10px 16px;
+    /* Floating Modern App Header */
+    .app-header {
+      position: absolute;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 100;
       display: flex;
       align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      z-index: 10;
+      gap: 16px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      padding: 8px 16px;
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+      max-width: 95vw;
       flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-main);
+      padding-right: 12px;
+      border-right: 1px solid var(--panel-border);
+    }
+
+    .brand-logo {
+      width: 20px;
+      height: 20px;
+      background: var(--primary);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 12px;
     }
 
     .tool-group {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
     }
 
-    .tool-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #374151;
+    .divider {
+      width: 1px;
+      height: 24px;
+      background-color: var(--panel-border);
+    }
+
+    /* Custom Controls Styling */
+    .color-picker-wrapper {
+      position: relative;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 0 1px var(--panel-border);
+      cursor: pointer;
     }
 
     input[type="color"] {
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
       cursor: pointer;
-      background: none;
+      border: none;
+    }
+
+    .range-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
     input[type="range"] {
-      width: 80px;
-      cursor: pointer;
+      -webkit-appearance: none;
+      width: 70px;
+      height: 4px;
+      border-radius: 2px;
+      background: #475569;
+      outline: none;
     }
 
-    button {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 6px;
-      background-color: #2563eb;
-      color: #ffffff;
-      font-size: 0.85rem;
-      font-weight: 600;
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--primary);
       cursor: pointer;
-      transition: background-color 0.2s, opacity 0.2s;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.2);
+    }
+
+    .size-badge {
+      font-size: 0.75rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      min-width: 28px;
+    }
+
+    /* Professional Button Styling */
+    button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background-color: var(--btn-bg);
+      color: var(--text-main);
+      font-size: 0.825rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    button svg {
+      width: 16px;
+      height: 16px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
     }
 
     button:hover {
-      background-color: #1d4ed8;
+      background-color: var(--btn-hover);
     }
 
     button:disabled {
-      opacity: 0.4;
+      opacity: 0.3;
       cursor: not-allowed;
     }
 
-    button.secondary {
-      background-color: #e5e7eb;
-      color: #374151;
-    }
-
-    button.secondary:hover {
-      background-color: #d1d5db;
-    }
-
     button.active {
-      background-color: #111827;
+      background-color: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+    }
+
+    button.danger:hover {
+      background-color: var(--accent-danger);
       color: #ffffff;
     }
 
+    .zoom-text {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-width: 42px;
+      text-align: center;
+    }
+
+    /* Infinite Canvas Canvas */
     .canvas-container {
       flex: 1;
       position: relative;
@@ -105,37 +227,87 @@
       cursor: crosshair;
       touch-action: none;
     }
+
+    @media (max-width: 768px) {
+      .app-header {
+        top: 8px;
+        padding: 6px 10px;
+        gap: 8px;
+      }
+      .brand-title {
+        display: none;
+      }
+      .brand {
+        padding-right: 6px;
+      }
+      button span {
+        display: none;
+      }
+      button {
+        padding: 8px;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <div class="toolbar">
-    <div class="tool-group">
-      <label for="colorPicker">Color:</label>
-      <input type="color" id="colorPicker" value="#000000">
+  <header class="app-header">
+    <div class="brand">
+      <div class="brand-logo">K</div>
+      <span class="brand-title">Kanha-WB</span>
     </div>
 
     <div class="tool-group">
-      <label for="lineWidth">Size:</label>
-      <input type="range" id="lineWidth" min="1" max="50" value="5">
-      <span id="sizeDisplay">5px</span>
+      <div class="color-picker-wrapper" title="Choose Line Color">
+        <input type="color" id="colorPicker" value="#0f172a">
+      </div>
+
+      <div class="range-group">
+        <input type="range" id="lineWidth" min="1" max="50" value="5" title="Line Thickness">
+        <span id="sizeDisplay" class="size-badge">5px</span>
+      </div>
     </div>
 
-    <div class="tool-group">
-      <button id="drawBtn" class="active">Draw</button>
-      <button id="eraseBtn" class="secondary">Erase</button>
-      <button id="undoBtn" class="secondary" title="Ctrl+Z">Undo</button>
-      <button id="redoBtn" class="secondary" title="Ctrl+Y">Redo</button>
-      <button id="clearBtn" class="secondary">Clear</button>
-    </div>
+    <div class="divider"></div>
 
     <div class="tool-group">
-      <button id="zoomOutBtn" class="secondary">Zoom -</button>
-      <span id="zoomDisplay" style="font-size:0.85rem; font-weight:600;">100%</span>
-      <button id="zoomInBtn" class="secondary">Zoom +</button>
-      <button id="resetZoomBtn" class="secondary">Reset</button>
+      <button id="drawBtn" class="active" title="Draw Mode">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        <span>Draw</span>
+      </button>
+      <button id="eraseBtn" title="Eraser">
+        <svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+        <span>Erase</span>
+      </button>
     </div>
-  </div>
+
+    <div class="divider"></div>
+
+    <div class="tool-group">
+      <button id="undoBtn" title="Undo (Ctrl+Z)">
+        <svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
+      </button>
+      <button id="redoBtn" title="Redo (Ctrl+Y)">
+        <svg viewBox="0 0 24 24"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7"/></svg>
+      </button>
+      <button id="clearBtn" class="danger" title="Clear Canvas">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="tool-group">
+      <button id="zoomOutBtn" title="Zoom Out">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+      <span id="zoomDisplay" class="zoom-text">100%</span>
+      <button id="zoomInBtn" title="Zoom In">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+      </button>
+      <button id="resetZoomBtn" title="Reset View">Reset</button>
+    </div>
+  </header>
 
   <div class="canvas-container" id="container">
     <canvas id="whiteboard"></canvas>
@@ -162,7 +334,7 @@
 
     let isDrawing = false;
     let currentMode = 'draw';
-    let currentColor = '#000000';
+    let currentColor = '#0f172a';
     let currentSize = 5;
 
     let scale = 1;
@@ -176,7 +348,7 @@
     let initialOffsetY = 0;
     let pinchCenter = { x: 0, y: 0 };
 
-    // Vector line storage
+    // Vector stroke storage
     let strokes = [];
     let redoStack = [];
     let currentStroke = null;
@@ -193,7 +365,6 @@
 
       ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
 
-      // Render vector strokes
       for (const stroke of strokes) {
         if (stroke.points.length < 2) continue;
         ctx.beginPath();
@@ -269,14 +440,13 @@
     canvas.addEventListener('mouseup', stopDrawing);
     canvas.addEventListener('mouseleave', stopDrawing);
 
-    // Touch Listeners with Pinch-to-Zoom handling
+    // Touch Listeners with Pinch-to-Zoom
     canvas.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
         startDrawing(e.touches[0].clientX, e.touches[0].clientY);
       } else if (e.touches.length === 2) {
-        // Stop single-finger drawing if second finger touches screen
         if (isDrawing) {
-          strokes.pop(); // Remove partial stroke created by first finger touch
+          strokes.pop();
           stopDrawing();
         }
         initialPinchDistance = getTouchDistance(e.touches);
@@ -298,7 +468,6 @@
 
         const newScale = Math.min(Math.max(0.1, initialScale * zoomFactor), 10);
 
-        // Zoom relative to the center of the 2 fingers
         offsetX = pinchCenter.x - (pinchCenter.x - initialOffsetX) * (newScale / initialScale);
         offsetY = pinchCenter.y - (pinchCenter.y - initialOffsetY) * (newScale / initialScale);
         scale = newScale;
@@ -404,13 +573,9 @@
       currentMode = mode;
       if (mode === 'draw') {
         drawBtn.classList.add('active');
-        drawBtn.classList.remove('secondary');
-        eraseBtn.classList.add('secondary');
         eraseBtn.classList.remove('active');
       } else {
         eraseBtn.classList.add('active');
-        eraseBtn.classList.remove('secondary');
-        drawBtn.classList.add('secondary');
         drawBtn.classList.remove('active');
       }
     }

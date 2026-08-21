@@ -154,7 +154,7 @@
       border: none;
     }
 
-    select.pen-select, select.shapes-select {
+    select.pen-select, select.shapes-select, select.emoji-select {
       background: var(--btn-bg);
       color: var(--text-main);
       border: 1px solid var(--panel-border);
@@ -168,13 +168,13 @@
       box-shadow: var(--shadow-base);
     }
 
-    select.pen-select:hover, select.shapes-select:hover {
+    select.pen-select:hover, select.shapes-select:hover, select.emoji-select:hover {
       background: var(--btn-hover);
       transform: translateY(-2px);
       box-shadow: var(--shadow-hover);
     }
 
-    select.pen-select option, select.shapes-select option {
+    select.pen-select option, select.shapes-select option, select.emoji-select option {
       background: #ffffff;
       color: var(--text-main);
     }
@@ -263,11 +263,6 @@
       border-color: var(--accent-danger);
       color: #ffffff;
       box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
-    }
-
-    .emoji-btn {
-      font-size: 1rem;
-      padding: 4px 8px;
     }
 
     .zoom-text {
@@ -391,6 +386,14 @@
         <option value="trapezoid">Trapezoid</option>
         <option value="pentagon">Pentagon</option>
       </select>
+      <select id="emojiSelect" class="emoji-select" title="Stamp Emojis">
+        <option value="" disabled selected>⭐ Emoji</option>
+        <option value="⭐">⭐ Star</option>
+        <option value="❤️">❤️ Heart</option>
+        <option value="💎">💎 Diamond</option>
+        <option value="✅">✅ Checkmark</option>
+        <option value="💡">💡 Lightbulb</option>
+      </select>
       <button id="selectBtn" title="Select & Move Tool">
         <svg viewBox="0 0 24 24"><path d="M5 3l14 9-7 2-2 7z"/></svg>
         <span>Select</span>
@@ -400,19 +403,9 @@
         <span>Text</span>
       </button>
       <button id="eraseBtn" title="Eraser">
-        <svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+        <svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 2.5-1 3.4 0L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
         <span>Erase</span>
       </button>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="tool-group">
-      <button class="emoji-btn" data-emoji="❤️" title="Heart Emoji">❤️</button>
-      <button class="emoji-btn" data-emoji="⭐" title="Star Emoji">⭐</button>
-      <button class="emoji-btn" data-emoji="💎" title="Diamond Emoji">💎</button>
-      <button class="emoji-btn" data-emoji="✅" title="Checkmark Emoji">✅</button>
-      <button class="emoji-btn" data-emoji="💡" title="Lightbulb Emoji">💡</button>
     </div>
 
     <div class="divider"></div>
@@ -445,7 +438,7 @@
 
   <div class="canvas-container" id="container">
     <canvas id="whiteboard"></canvas>
-    <input type="text" id="textInputOverlay" placeholder="Type text or emoji...">
+    <input type="text" id="textInputOverlay" placeholder="Type text...">
   </div>
 
   <script>
@@ -459,6 +452,7 @@
     const swatches = document.querySelectorAll('.color-swatch');
     const penTypeSelect = document.getElementById('penTypeSelect');
     const shapesSelect = document.getElementById('shapesSelect');
+    const emojiSelect = document.getElementById('emojiSelect');
     const lineWidthInput = document.getElementById('lineWidth');
     const sizeDisplay = document.getElementById('sizeDisplay');
     const drawBtn = document.getElementById('drawBtn');
@@ -469,7 +463,6 @@
     const clearBtn = document.getElementById('clearBtn');
     const undoBtn = document.getElementById('undoBtn');
     const redoBtn = document.getElementById('redoBtn');
-    const emojiBtns = document.querySelectorAll('.emoji-btn');
 
     const zoomInBtn = document.getElementById('zoomInBtn');
     const zoomOutBtn = document.getElementById('zoomOutBtn');
@@ -479,6 +472,7 @@
     let isDrawing = false;
     let currentMode = 'draw';
     let currentShape = null;
+    let selectedEmoji = null;
     let currentPenType = 'pen';
     let currentColor = '#0f172a';
     let currentSize = 5;
@@ -506,22 +500,49 @@
     let isMovingSelection = false;
     let selectionStart = null;
     let dragStartPos = null;
+
     let autoDeselectTimer = null;
+    let fadeAnimFrame = null;
+    let selectionOpacity = 1.0;
 
     function resetAutoDeselectTimer() {
       if (autoDeselectTimer) clearTimeout(autoDeselectTimer);
+      if (fadeAnimFrame) cancelAnimationFrame(fadeAnimFrame);
+      selectionOpacity = 1.0;
+
       if (selectionBox) {
         autoDeselectTimer = setTimeout(() => {
-          clearSelection();
+          startSlowDeselect();
         }, 15000);
       }
+    }
+
+    function startSlowDeselect() {
+      const startTime = performance.now();
+      const fadeDuration = 1500; // 1.5 second smooth fade-out
+
+      function fadeStep(now) {
+        const elapsed = now - startTime;
+        const progress = Math.min(elapsed / fadeDuration, 1);
+        selectionOpacity = 1.0 - progress;
+        redraw();
+
+        if (progress < 1) {
+          fadeAnimFrame = requestAnimationFrame(fadeStep);
+        } else {
+          clearSelection();
+        }
+      }
+      fadeAnimFrame = requestAnimationFrame(fadeStep);
     }
 
     function clearSelection() {
       selectionBox = null;
       selectedStrokes = [];
       selectedTextElements = [];
+      selectionOpacity = 1.0;
       if (autoDeselectTimer) clearTimeout(autoDeselectTimer);
+      if (fadeAnimFrame) cancelAnimationFrame(fadeAnimFrame);
       redraw();
     }
 
@@ -574,6 +595,11 @@
     }
 
     function getStrokeBounds(stroke) {
+      if (stroke.mode === 'emoji') {
+        const p = stroke.points[0];
+        const size = stroke.size * 5;
+        return { minX: p.x - size / 2, minY: p.y - size / 2, maxX: p.x + size / 2, maxY: p.y + size / 2 };
+      }
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
       for (const p of stroke.points) {
         if (p.x < minX) minX = p.x;
@@ -655,7 +681,7 @@
         const cx = p1.x + (p2.x >= p1.x ? radius : -radius);
         const cy = p1.y + (p2.y >= p1.y ? radius : -radius);
         for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.1) {
-          points.push({ x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a) });
+          points.push({ x: cx + radius * Math.cos(a), y: cy + ry * Math.sin(a) });
         }
       } else if (type === 'ellipse') {
         const rx = (p2.x - p1.x) / 2;
@@ -701,6 +727,15 @@
       ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
 
       for (const stroke of strokes) {
+        if (stroke.mode === 'emoji') {
+          const p = stroke.points[0];
+          ctx.font = `${stroke.size * 5}px 'Inter', sans-serif`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(stroke.emoji, p.x, p.y);
+          continue;
+        }
+
         if (stroke.points.length < 2) continue;
         ctx.beginPath();
         ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
@@ -736,25 +771,23 @@
 
       for (const item of textElements) {
         ctx.font = `${item.size * 3}px 'Inter', sans-serif`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
         ctx.fillStyle = item.color;
         ctx.fillText(item.text, item.x, item.y);
       }
 
-      if (isSelecting && selectionBox) {
+      if (selectionBox && selectionOpacity > 0) {
         ctx.save();
+        ctx.globalAlpha = selectionOpacity;
         ctx.strokeStyle = '#2563eb';
-        ctx.lineWidth = 1.5 / scale;
+        ctx.lineWidth = (isSelecting ? 1.5 : 2) / scale;
         ctx.setLineDash([6 / scale, 6 / scale]);
         ctx.strokeRect(selectionBox.x, selectionBox.y, selectionBox.w, selectionBox.h);
-        ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
-        ctx.fillRect(selectionBox.x, selectionBox.y, selectionBox.w, selectionBox.h);
-        ctx.restore();
-      } else if (selectionBox && currentMode === 'select') {
-        ctx.save();
-        ctx.strokeStyle = '#2563eb';
-        ctx.lineWidth = 2 / scale;
-        ctx.setLineDash([4 / scale, 4 / scale]);
-        ctx.strokeRect(selectionBox.x, selectionBox.y, selectionBox.w, selectionBox.h);
+        if (isSelecting) {
+          ctx.fillStyle = 'rgba(37, 99, 235, 0.08)';
+          ctx.fillRect(selectionBox.x, selectionBox.y, selectionBox.w, selectionBox.h);
+        }
         ctx.restore();
       }
 
@@ -844,11 +877,25 @@
           selectedTextElements = [];
           selectionBox = { x: pos.x, y: pos.y, w: 0, h: 0 };
         }
+        resetAutoDeselectTimer();
         redraw();
         return;
       }
 
       isDrawing = true;
+
+      if (currentMode === 'emoji') {
+        currentStroke = {
+          mode: 'emoji',
+          emoji: selectedEmoji,
+          size: currentSize,
+          points: [pos]
+        };
+        strokes.push(currentStroke);
+        redoStack = [];
+        redraw();
+        return;
+      }
 
       currentStroke = {
         mode: currentMode,
@@ -903,7 +950,9 @@
 
       if (!isDrawing || !currentStroke) return;
 
-      if (currentMode === 'line' || currentMode === 'shape') {
+      if (currentMode === 'emoji') {
+        currentStroke.points = [pos];
+      } else if (currentMode === 'line' || currentMode === 'shape') {
         currentStroke.points = drawShapePoints(currentMode === 'line' ? 'line' : currentShape, currentStroke.points[0], pos);
       } else {
         currentStroke.points.push(pos);
@@ -1121,23 +1170,15 @@
       setMode('shape');
     });
 
+    emojiSelect.addEventListener('change', (e) => {
+      selectedEmoji = e.target.value;
+      setMode('emoji');
+    });
+
     lineWidthInput.addEventListener('input', (e) => {
       currentSize = parseInt(e.target.value, 10);
       sizeDisplay.textContent = `${currentSize}px`;
       updateEraserCursor();
-    });
-
-    emojiBtns.forEach(btn => {
-      btn.addEventListener('click', () => {
-        const emoji = btn.getAttribute('data-emoji');
-        setMode('text');
-        textInputOverlay.style.display = 'block';
-        textInputOverlay.value = emoji;
-        textInputOverlay.style.left = `${window.innerWidth / 2 - 20}px`;
-        textInputOverlay.style.top = `${window.innerHeight / 2 - 20}px`;
-        pendingTextCoords = getTransformedPos(window.innerWidth / 2, window.innerHeight / 2);
-        textInputOverlay.focus();
-      });
     });
 
     function setMode(mode) {
@@ -1157,6 +1198,9 @@
 
       if (mode !== 'shape') {
         shapesSelect.selectedIndex = 0;
+      }
+      if (mode !== 'emoji') {
+        emojiSelect.selectedIndex = 0;
       }
 
       if (mode !== 'select') {

@@ -171,13 +171,14 @@
       border: 1px solid var(--panel-border);
       padding: 5px 8px;
       border-radius: 8px;
-      font-size: 0.8rem;
+      font-size: 0.9rem;
       font-weight: 500;
       outline: none;
       cursor: pointer;
       transition: all 0.2s ease;
       box-shadow: var(--shadow-base);
       flex-shrink: 0;
+      text-align: center;
     }
 
     select.pen-select:hover, select.shapes-select:hover, select.emoji-select:hover {
@@ -187,6 +188,7 @@
     select.pen-select option, select.shapes-select option, select.emoji-select option {
       background: #ffffff;
       color: var(--text-main);
+      font-size: 0.9rem;
     }
 
     .range-group {
@@ -325,7 +327,7 @@
       }
       select.pen-select, select.shapes-select, select.emoji-select {
         padding: 4px 4px;
-        font-size: 0.75rem;
+        font-size: 0.8rem;
       }
       input[type="range"] {
         width: 35px;
@@ -373,10 +375,10 @@
       </div>
 
       <select id="penTypeSelect" class="pen-select" title="Select Brush / Pen Style">
-        <option value="pen">🖊️ Pen</option>
-        <option value="brush">🖌️ Brush</option>
-        <option value="highlighter">🖍️ High</option>
-        <option value="calligraphy">✒️ Calli</option>
+        <option value="pen">🖊️</option>
+        <option value="brush">🖌️</option>
+        <option value="highlighter">🖍️</option>
+        <option value="calligraphy">✒️</option>
       </select>
 
       <div class="range-group">
@@ -397,21 +399,22 @@
         <span>Line</span>
       </button>
       <select id="shapesSelect" class="shapes-select" title="Study Shapes">
-        <option value="" disabled selected>📐 Shape</option>
-        <option value="rect">Rectangle</option>
-        <option value="circle">Circle</option>
-        <option value="triangle">Triangle</option>
-        <option value="rightTriangle">Right Triangle</option>
-        <option value="grid">XY Axis</option>
-        <option value="square">Square</option>
-        <option value="ellipse">Ellipse</option>
-        <option value="parallelogram">Parallelogram</option>
-        <option value="trapezoid">Trapezoid</option>
-        <option value="pentagon">Pentagon</option>
+        <option value="" disabled selected>📐</option>
+        <option value="rect">▭</option>
+        <option value="square">▢</option>
+        <option value="circle">◯</option>
+        <option value="ellipse">⬏</option>
+        <option value="triangle">△</option>
+        <option value="rightTriangle">⊿</option>
+        <option value="parallelogram">▱</option>
+        <option value="trapezoid">⏢</option>
+        <option value="pentagon">⬠</option>
+        <option value="grid">┼</option>
       </select>
       <select id="emojiSelect" class="emoji-select" title="Stamp Emojis">
-        <option value="" disabled selected>⭐ Emoji</option>
-        <option value="⭐">⭐ Star</option>
+        <option value="" disabled selected>✨</option>
+        <option value="❇️">✨ Sparkle Star</option>
+        <option value="⭐">⭐ Yellow Star</option>
         <option value="❤️">❤️ Heart</option>
         <option value="💎">💎 Diamond</option>
         <option value="✅">✅ Checkmark</option>
@@ -621,7 +624,7 @@
     function getStrokeBounds(stroke) {
       if (stroke.mode === 'emoji') {
         let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-        const pad = stroke.size * 2.5;
+        const pad = stroke.size * 1.5;
         for (const p of stroke.points) {
           if (p.x - pad < minX) minX = p.x - pad;
           if (p.y - pad < minY) minY = p.y - pad;
@@ -758,7 +761,7 @@
 
       for (const stroke of strokes) {
         if (stroke.mode === 'emoji') {
-          ctx.font = `${stroke.size * 5}px 'Inter', sans-serif`;
+          ctx.font = `${stroke.size * 2.8}px 'Inter', sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           for (const p of stroke.points) {
@@ -988,7 +991,7 @@
       if (currentMode === 'emoji') {
         const lastPos = currentStroke.points[currentStroke.points.length - 1];
         const dist = Math.hypot(pos.x - lastPos.x, pos.y - lastPos.y);
-        const minSpacing = currentSize * 3;
+        const minSpacing = currentSize * 2;
         if (dist > minSpacing) {
           currentStroke.points.push(pos);
           redraw();

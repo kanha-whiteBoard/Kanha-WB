@@ -52,7 +52,7 @@
       z-index: 100;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
       background: var(--panel-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
@@ -60,7 +60,7 @@
       padding: 8px 16px;
       border-radius: 16px;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-      max-width: 95vw;
+      max-width: 98vw;
       flex-wrap: wrap;
       justify-content: center;
     }
@@ -72,7 +72,7 @@
       font-weight: 600;
       font-size: 0.95rem;
       color: var(--text-main);
-      padding-right: 12px;
+      padding-right: 10px;
       border-right: 1px solid var(--panel-border);
     }
 
@@ -92,7 +92,7 @@
     .tool-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .divider {
@@ -154,7 +154,7 @@
       border: none;
     }
 
-    select.pen-select {
+    select.pen-select, select.shapes-select {
       background: var(--btn-bg);
       color: var(--text-main);
       border: 1px solid var(--panel-border);
@@ -168,13 +168,13 @@
       box-shadow: var(--shadow-base);
     }
 
-    select.pen-select:hover {
+    select.pen-select:hover, select.shapes-select:hover {
       background: var(--btn-hover);
       transform: translateY(-2px);
       box-shadow: var(--shadow-hover);
     }
 
-    select.pen-select option {
+    select.pen-select option, select.shapes-select option {
       background: #ffffff;
       color: var(--text-main);
     }
@@ -182,12 +182,12 @@
     .range-group {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     input[type="range"] {
       -webkit-appearance: none;
-      width: 60px;
+      width: 50px;
       height: 4px;
       border-radius: 2px;
       background: #cbd5e1;
@@ -216,7 +216,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       border: 1px solid var(--panel-border);
       border-radius: 8px;
       background-color: var(--btn-bg);
@@ -265,6 +265,11 @@
       box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
     }
 
+    .emoji-btn {
+      font-size: 1rem;
+      padding: 4px 8px;
+    }
+
     .zoom-text {
       font-size: 0.8rem;
       font-weight: 600;
@@ -304,7 +309,7 @@
       .app-header {
         top: 8px;
         padding: 6px 10px;
-        gap: 8px;
+        gap: 6px;
       }
       .brand-title {
         display: none;
@@ -313,7 +318,7 @@
         display: none;
       }
       button {
-        padding: 8px;
+        padding: 6px;
       }
     }
   </style>
@@ -369,6 +374,23 @@
         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         <span>Draw</span>
       </button>
+      <button id="lineBtn" title="Straight Line Tool">
+        <svg viewBox="0 0 24 24"><line x1="5" y1="19" x2="19" y2="5"/></svg>
+        <span>Line</span>
+      </button>
+      <select id="shapesSelect" class="shapes-select" title="Study Shapes">
+        <option value="" disabled selected>📐 Shapes</option>
+        <option value="rect">Rectangle</option>
+        <option value="circle">Circle</option>
+        <option value="triangle">Equilateral Triangle</option>
+        <option value="rightTriangle">Right Triangle</option>
+        <option value="grid">XY Axis / Grid</option>
+        <option value="square">Square</option>
+        <option value="ellipse">Ellipse / Oval</option>
+        <option value="parallelogram">Parallelogram</option>
+        <option value="trapezoid">Trapezoid</option>
+        <option value="pentagon">Pentagon</option>
+      </select>
       <button id="selectBtn" title="Select & Move Tool">
         <svg viewBox="0 0 24 24"><path d="M5 3l14 9-7 2-2 7z"/></svg>
         <span>Select</span>
@@ -381,6 +403,16 @@
         <svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
         <span>Erase</span>
       </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="tool-group">
+      <button class="emoji-btn" data-emoji="❤️" title="Heart Emoji">❤️</button>
+      <button class="emoji-btn" data-emoji="⭐" title="Star Emoji">⭐</button>
+      <button class="emoji-btn" data-emoji="💎" title="Diamond Emoji">💎</button>
+      <button class="emoji-btn" data-emoji="✅" title="Checkmark Emoji">✅</button>
+      <button class="emoji-btn" data-emoji="💡" title="Lightbulb Emoji">💡</button>
     </div>
 
     <div class="divider"></div>
@@ -426,15 +458,18 @@
     const colorPicker = document.getElementById('colorPicker');
     const swatches = document.querySelectorAll('.color-swatch');
     const penTypeSelect = document.getElementById('penTypeSelect');
+    const shapesSelect = document.getElementById('shapesSelect');
     const lineWidthInput = document.getElementById('lineWidth');
     const sizeDisplay = document.getElementById('sizeDisplay');
     const drawBtn = document.getElementById('drawBtn');
+    const lineBtn = document.getElementById('lineBtn');
     const selectBtn = document.getElementById('selectBtn');
     const textBtn = document.getElementById('textBtn');
     const eraseBtn = document.getElementById('eraseBtn');
     const clearBtn = document.getElementById('clearBtn');
     const undoBtn = document.getElementById('undoBtn');
     const redoBtn = document.getElementById('redoBtn');
+    const emojiBtns = document.querySelectorAll('.emoji-btn');
 
     const zoomInBtn = document.getElementById('zoomInBtn');
     const zoomOutBtn = document.getElementById('zoomOutBtn');
@@ -443,6 +478,7 @@
 
     let isDrawing = false;
     let currentMode = 'draw';
+    let currentShape = null;
     let currentPenType = 'pen';
     let currentColor = '#0f172a';
     let currentSize = 5;
@@ -463,7 +499,6 @@
     let currentStroke = null;
     let pendingTextCoords = null;
 
-    // Selection Tool State Variables
     let selectionBox = null;
     let selectedStrokes = [];
     let selectedTextElements = [];
@@ -471,6 +506,24 @@
     let isMovingSelection = false;
     let selectionStart = null;
     let dragStartPos = null;
+    let autoDeselectTimer = null;
+
+    function resetAutoDeselectTimer() {
+      if (autoDeselectTimer) clearTimeout(autoDeselectTimer);
+      if (selectionBox) {
+        autoDeselectTimer = setTimeout(() => {
+          clearSelection();
+        }, 15000);
+      }
+    }
+
+    function clearSelection() {
+      selectionBox = null;
+      selectedStrokes = [];
+      selectedTextElements = [];
+      if (autoDeselectTimer) clearTimeout(autoDeselectTimer);
+      redraw();
+    }
 
     function loadSavedBoard() {
       const savedData = localStorage.getItem('kanha_whiteboard_data');
@@ -551,7 +604,7 @@
 
     function computeSelectionBoundingBox() {
       if (selectedStrokes.length === 0 && selectedTextElements.length === 0) {
-        selectionBox = null;
+        clearSelection();
         return;
       }
       let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
@@ -579,6 +632,66 @@
         w: (maxX - minX) + padding * 2,
         h: (maxY - minY) + padding * 2
       };
+      resetAutoDeselectTimer();
+    }
+
+    function drawShapePoints(type, p1, p2) {
+      const points = [];
+      if (type === 'line') {
+        points.push(p1, p2);
+      } else if (type === 'rect') {
+        points.push(p1, {x: p2.x, y: p1.y}, p2, {x: p1.x, y: p2.y}, p1);
+      } else if (type === 'square') {
+        const side = Math.max(Math.abs(p2.x - p1.x), Math.abs(p2.y - p1.y));
+        const signX = p2.x >= p1.x ? 1 : -1;
+        const signY = p2.y >= p1.y ? 1 : -1;
+        const endX = p1.x + side * signX;
+        const endY = p1.y + side * signY;
+        points.push(p1, {x: endX, y: p1.y}, {x: endX, y: endY}, {x: p1.x, y: endY}, p1);
+      } else if (type === 'circle') {
+        const rx = Math.abs(p2.x - p1.x) / 2;
+        const ry = Math.abs(p2.y - p1.y) / 2;
+        const radius = Math.max(rx, ry);
+        const cx = p1.x + (p2.x >= p1.x ? radius : -radius);
+        const cy = p1.y + (p2.y >= p1.y ? radius : -radius);
+        for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.1) {
+          points.push({ x: cx + radius * Math.cos(a), y: cy + radius * Math.sin(a) });
+        }
+      } else if (type === 'ellipse') {
+        const rx = (p2.x - p1.x) / 2;
+        const ry = (p2.y - p1.y) / 2;
+        const cx = p1.x + rx;
+        const cy = p1.y + ry;
+        for (let a = 0; a <= Math.PI * 2 + 0.1; a += 0.1) {
+          points.push({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) });
+        }
+      } else if (type === 'triangle') {
+        const midX = (p1.x + p2.x) / 2;
+        points.push({x: midX, y: p1.y}, p2, {x: p1.x, y: p2.y}, {x: midX, y: p1.y});
+      } else if (type === 'rightTriangle') {
+        points.push(p1, {x: p1.x, y: p2.y}, p2, p1);
+      } else if (type === 'parallelogram') {
+        const offset = (p2.x - p1.x) * 0.25;
+        points.push({x: p1.x + offset, y: p1.y}, {x: p2.x, y: p1.y}, {x: p2.x - offset, y: p2.y}, {x: p1.x, y: p2.y}, {x: p1.x + offset, y: p1.y});
+      } else if (type === 'trapezoid') {
+        const inset = (p2.x - p1.x) * 0.2;
+        points.push({x: p1.x + inset, y: p1.y}, {x: p2.x - inset, y: p1.y}, {x: p2.x, y: p2.y}, {x: p1.x, y: p2.y}, {x: p1.x + inset, y: p1.y});
+      } else if (type === 'pentagon') {
+        const rx = (p2.x - p1.x) / 2;
+        const ry = (p2.y - p1.y) / 2;
+        const cx = p1.x + rx;
+        const cy = p1.y + ry;
+        for (let i = 0; i < 5; i++) {
+          const a = (i * 2 * Math.PI / 5) - Math.PI / 2;
+          points.push({ x: cx + rx * Math.cos(a), y: cy + ry * Math.sin(a) });
+        }
+        points.push(points[0]);
+      } else if (type === 'grid') {
+        const midX = (p1.x + p2.x) / 2;
+        const midY = (p1.y + p2.y) / 2;
+        points.push({x: p1.x, y: midY}, {x: p2.x, y: midY}, {x: midX, y: midY}, {x: midX, y: p1.y}, {x: midX, y: p2.y});
+      }
+      return points;
     }
 
     function redraw() {
@@ -740,6 +853,7 @@
       currentStroke = {
         mode: currentMode,
         penType: currentPenType,
+        shape: currentShape,
         color: currentColor,
         size: currentSize,
         points: [pos]
@@ -781,13 +895,20 @@
           }
 
           dragStartPos = pos;
+          resetAutoDeselectTimer();
           redraw();
         }
         return;
       }
 
       if (!isDrawing || !currentStroke) return;
-      currentStroke.points.push(pos);
+
+      if (currentMode === 'line' || currentMode === 'shape') {
+        currentStroke.points = drawShapePoints(currentMode === 'line' ? 'line' : currentShape, currentStroke.points[0], pos);
+      } else {
+        currentStroke.points.push(pos);
+      }
+
       redraw();
     }
 
@@ -810,6 +931,7 @@
         } else if (isMovingSelection) {
           isMovingSelection = false;
           dragStartPos = null;
+          resetAutoDeselectTimer();
           saveBoard();
         }
         return;
@@ -957,9 +1079,7 @@
       if (confirm("Create a new whiteboard? Unsaved progress will be cleared.")) {
         strokes = [];
         textElements = [];
-        selectedStrokes = [];
-        selectedTextElements = [];
-        selectionBox = null;
+        clearSelection();
         redoStack = [];
         scale = 1;
         offsetX = 0;
@@ -996,29 +1116,51 @@
       setMode('draw');
     });
 
+    shapesSelect.addEventListener('change', (e) => {
+      currentShape = e.target.value;
+      setMode('shape');
+    });
+
     lineWidthInput.addEventListener('input', (e) => {
       currentSize = parseInt(e.target.value, 10);
       sizeDisplay.textContent = `${currentSize}px`;
       updateEraserCursor();
     });
 
+    emojiBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const emoji = btn.getAttribute('data-emoji');
+        setMode('text');
+        textInputOverlay.style.display = 'block';
+        textInputOverlay.value = emoji;
+        textInputOverlay.style.left = `${window.innerWidth / 2 - 20}px`;
+        textInputOverlay.style.top = `${window.innerHeight / 2 - 20}px`;
+        pendingTextCoords = getTransformedPos(window.innerWidth / 2, window.innerHeight / 2);
+        textInputOverlay.focus();
+      });
+    });
+
     function setMode(mode) {
       commitText();
       currentMode = mode;
       drawBtn.classList.remove('active');
+      lineBtn.classList.remove('active');
       selectBtn.classList.remove('active');
       eraseBtn.classList.remove('active');
       textBtn.classList.remove('active');
 
       if (mode === 'draw') drawBtn.classList.add('active');
+      if (mode === 'line') lineBtn.classList.add('active');
       if (mode === 'select') selectBtn.classList.add('active');
       if (mode === 'erase') eraseBtn.classList.add('active');
       if (mode === 'text') textBtn.classList.add('active');
 
+      if (mode !== 'shape') {
+        shapesSelect.selectedIndex = 0;
+      }
+
       if (mode !== 'select') {
-        selectionBox = null;
-        selectedStrokes = [];
-        selectedTextElements = [];
+        clearSelection();
       }
 
       updateEraserCursor();
@@ -1026,6 +1168,7 @@
     }
 
     drawBtn.addEventListener('click', () => setMode('draw'));
+    lineBtn.addEventListener('click', () => setMode('line'));
     selectBtn.addEventListener('click', () => setMode('select'));
     eraseBtn.addEventListener('click', () => setMode('erase'));
     textBtn.addEventListener('click', () => setMode('text'));
@@ -1034,9 +1177,7 @@
       commitText();
       strokes = [];
       textElements = [];
-      selectedStrokes = [];
-      selectedTextElements = [];
-      selectionBox = null;
+      clearSelection();
       redoStack = [];
       redraw();
     });

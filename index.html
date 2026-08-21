@@ -12,17 +12,18 @@
   
   <style>
     :root {
-      --bg-main: #0f172a;
-      --panel-bg: rgba(30, 41, 59, 0.85);
-      --panel-border: rgba(255, 255, 255, 0.1);
-      --primary: #3b82f6;
-      --primary-hover: #2563eb;
+      --bg-main: #f8fafc;
+      --panel-bg: rgba(255, 255, 255, 0.95);
+      --panel-border: rgba(226, 232, 240, 0.9);
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
       --accent-danger: #ef4444;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --btn-bg: rgba(255, 255, 255, 0.05);
-      --btn-hover: rgba(255, 255, 255, 0.12);
-      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --btn-bg: #f1f5f9;
+      --btn-hover: #e2e8f0;
+      --shadow-base: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -2px rgba(0, 0, 0, 0.05);
+      --shadow-hover: 0 10px 15px -3px rgba(37, 99, 235, 0.2), 0 4px 6px -4px rgba(37, 99, 235, 0.15);
     }
 
     * {
@@ -36,14 +37,13 @@
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       overflow: hidden;
-      background-color: #f1f5f9;
+      background-color: var(--bg-main);
       display: flex;
       flex-direction: column;
       height: 100vh;
       touch-action: none;
     }
 
-    /* Floating Modern App Header */
     .app-header {
       position: absolute;
       top: 16px;
@@ -52,14 +52,14 @@
       z-index: 100;
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 12px;
       background: var(--panel-bg);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border: 1px solid var(--panel-border);
       padding: 8px 16px;
       border-radius: 16px;
-      box-shadow: var(--shadow);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
       max-width: 95vw;
       flex-wrap: wrap;
       justify-content: center;
@@ -77,8 +77,8 @@
     }
 
     .brand-logo {
-      width: 20px;
-      height: 20px;
+      width: 22px;
+      height: 22px;
       background: var(--primary);
       border-radius: 6px;
       display: flex;
@@ -101,7 +101,6 @@
       background-color: var(--panel-border);
     }
 
-    /* Custom Controls Styling */
     .color-picker-wrapper {
       position: relative;
       width: 28px;
@@ -109,8 +108,14 @@
       border-radius: 50%;
       overflow: hidden;
       border: 2px solid #ffffff;
-      box-shadow: 0 0 0 1px var(--panel-border);
+      box-shadow: 0 0 0 1px var(--panel-border), var(--shadow-base);
       cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .color-picker-wrapper:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
     }
 
     input[type="color"] {
@@ -121,6 +126,31 @@
       height: 200%;
       cursor: pointer;
       border: none;
+    }
+
+    select.pen-select {
+      background: var(--btn-bg);
+      color: var(--text-main);
+      border: 1px solid var(--panel-border);
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 0.825rem;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-base);
+    }
+
+    select.pen-select:hover {
+      background: var(--btn-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    select.pen-select option {
+      background: #ffffff;
+      color: var(--text-main);
     }
 
     .range-group {
@@ -134,7 +164,7 @@
       width: 70px;
       height: 4px;
       border-radius: 2px;
-      background: #475569;
+      background: #cbd5e1;
       outline: none;
     }
 
@@ -148,31 +178,27 @@
       transition: transform 0.1s ease;
     }
 
-    input[type="range"]::-webkit-slider-thumb:hover {
-      transform: scale(1.2);
-    }
-
     .size-badge {
       font-size: 0.75rem;
-      font-weight: 500;
+      font-weight: 600;
       color: var(--text-muted);
       min-width: 28px;
     }
 
-    /* Professional Button Styling */
     button {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
       padding: 8px 12px;
-      border: 1px solid transparent;
+      border: 1px solid var(--panel-border);
       border-radius: 8px;
       background-color: var(--btn-bg);
       color: var(--text-main);
       font-size: 0.825rem;
       font-weight: 500;
       cursor: pointer;
+      box-shadow: var(--shadow-base);
       transition: all 0.2s ease;
     }
 
@@ -188,22 +214,29 @@
 
     button:hover {
       background-color: var(--btn-hover);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
     }
 
     button:disabled {
       opacity: 0.3;
       cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
     }
 
     button.active {
       background-color: var(--primary);
       color: #ffffff;
-      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.4);
+      border-color: var(--primary);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
     }
 
     button.danger:hover {
       background-color: var(--accent-danger);
+      border-color: var(--accent-danger);
       color: #ffffff;
+      box-shadow: 0 4px 12px rgba(239, 68, 68, 0.35);
     }
 
     .zoom-text {
@@ -214,7 +247,6 @@
       text-align: center;
     }
 
-    /* Infinite Canvas Canvas */
     .canvas-container {
       flex: 1;
       position: relative;
@@ -228,6 +260,20 @@
       touch-action: none;
     }
 
+    #textInputOverlay {
+      position: absolute;
+      display: none;
+      z-index: 200;
+      background: rgba(255, 255, 255, 0.9);
+      border: 2px dashed var(--primary);
+      outline: none;
+      font-family: 'Inter', sans-serif;
+      padding: 4px;
+      border-radius: 4px;
+      color: var(--text-main);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
     @media (max-width: 768px) {
       .app-header {
         top: 8px;
@@ -236,9 +282,6 @@
       }
       .brand-title {
         display: none;
-      }
-      .brand {
-        padding-right: 6px;
       }
       button span {
         display: none;
@@ -258,9 +301,25 @@
     </div>
 
     <div class="tool-group">
+      <button id="newBoardBtn" title="Create New Whiteboard">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        <span>New</span>
+      </button>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="tool-group">
       <div class="color-picker-wrapper" title="Choose Line Color">
         <input type="color" id="colorPicker" value="#0f172a">
       </div>
+
+      <select id="penTypeSelect" class="pen-select" title="Select Brush / Pen Style">
+        <option value="pen">🖊️ Pen</option>
+        <option value="brush">🖌️ Brush</option>
+        <option value="highlighter">🖍️ Highlighter</option>
+        <option value="calligraphy">✒️ Calligraphy</option>
+      </select>
 
       <div class="range-group">
         <input type="range" id="lineWidth" min="1" max="50" value="5" title="Line Thickness">
@@ -274,6 +333,10 @@
       <button id="drawBtn" class="active" title="Draw Mode">
         <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
         <span>Draw</span>
+      </button>
+      <button id="textBtn" title="Text Tool">
+        <svg viewBox="0 0 24 24"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" y1="20" x2="15" y2="20"/><line x1="12" y1="4" x2="12" y2="20"/></svg>
+        <span>Text</span>
       </button>
       <button id="eraseBtn" title="Eraser">
         <svg viewBox="0 0 24 24"><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
@@ -311,17 +374,22 @@
 
   <div class="canvas-container" id="container">
     <canvas id="whiteboard"></canvas>
+    <input type="text" id="textInputOverlay" placeholder="Type text or emoji...">
   </div>
 
   <script>
     const canvas = document.getElementById('whiteboard');
     const ctx = canvas.getContext('2d');
     const container = document.getElementById('container');
+    const textInputOverlay = document.getElementById('textInputOverlay');
 
+    const newBoardBtn = document.getElementById('newBoardBtn');
     const colorPicker = document.getElementById('colorPicker');
+    const penTypeSelect = document.getElementById('penTypeSelect');
     const lineWidthInput = document.getElementById('lineWidth');
     const sizeDisplay = document.getElementById('sizeDisplay');
     const drawBtn = document.getElementById('drawBtn');
+    const textBtn = document.getElementById('textBtn');
     const eraseBtn = document.getElementById('eraseBtn');
     const clearBtn = document.getElementById('clearBtn');
     const undoBtn = document.getElementById('undoBtn');
@@ -334,6 +402,7 @@
 
     let isDrawing = false;
     let currentMode = 'draw';
+    let currentPenType = 'pen';
     let currentColor = '#0f172a';
     let currentSize = 5;
 
@@ -341,21 +410,61 @@
     let offsetX = 0;
     let offsetY = 0;
 
-    // Mobile Pinch-to-Zoom State Variables
     let initialPinchDistance = null;
     let initialScale = 1;
     let initialOffsetX = 0;
     let initialOffsetY = 0;
     let pinchCenter = { x: 0, y: 0 };
 
-    // Vector stroke storage
     let strokes = [];
+    let textElements = [];
     let redoStack = [];
     let currentStroke = null;
+    let pendingTextCoords = null;
+
+    function loadSavedBoard() {
+      const savedData = localStorage.getItem('kanha_whiteboard_data');
+      if (savedData) {
+        try {
+          const parsed = JSON.parse(savedData);
+          strokes = parsed.strokes || [];
+          textElements = parsed.textElements || [];
+        } catch (e) {
+          console.error("Failed to parse local storage data", e);
+        }
+      }
+    }
+
+    function saveBoard() {
+      const dataToSave = {
+        strokes: strokes,
+        textElements: textElements
+      };
+      localStorage.setItem('kanha_whiteboard_data', JSON.stringify(dataToSave));
+    }
+
+    function updateEraserCursor() {
+      if (currentMode === 'erase') {
+        const size = Math.max(12, currentSize * scale);
+        const cursorCanvas = document.createElement('canvas');
+        cursorCanvas.width = size;
+        cursorCanvas.height = size;
+        const cCtx = cursorCanvas.getContext('2d');
+        cCtx.strokeStyle = '#000000';
+        cCtx.lineWidth = 2;
+        cCtx.strokeRect(0, 0, size, size);
+        canvas.style.cursor = `url(${cursorCanvas.toDataURL()}) ${size / 2} ${size / 2}, auto`;
+      } else if (currentMode === 'text') {
+        canvas.style.cursor = 'text';
+      } else {
+        canvas.style.cursor = 'crosshair';
+      }
+    }
 
     function resizeCanvas() {
       canvas.width = container.clientWidth || window.innerWidth;
       canvas.height = container.clientHeight || window.innerHeight;
+      updateEraserCursor();
       redraw();
     }
 
@@ -372,15 +481,42 @@
         for (let i = 1; i < stroke.points.length; i++) {
           ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
         }
+
         ctx.lineWidth = stroke.size;
         ctx.lineCap = 'round';
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = stroke.mode === 'erase' ? '#ffffff' : stroke.color;
+
+        if (stroke.mode === 'erase') {
+          ctx.strokeStyle = '#ffffff';
+          ctx.globalAlpha = 1.0;
+        } else {
+          ctx.strokeStyle = stroke.color;
+          if (stroke.penType === 'brush') {
+            ctx.globalAlpha = 0.7;
+            ctx.lineWidth = stroke.size * 1.8;
+          } else if (stroke.penType === 'highlighter') {
+            ctx.globalAlpha = 0.35;
+            ctx.lineWidth = stroke.size * 2.5;
+          } else if (stroke.penType === 'calligraphy') {
+            ctx.globalAlpha = 0.9;
+            ctx.lineCap = 'square';
+          } else {
+            ctx.globalAlpha = 1.0;
+          }
+        }
         ctx.stroke();
+        ctx.globalAlpha = 1.0;
+      }
+
+      for (const item of textElements) {
+        ctx.font = `${item.size * 3}px 'Inter', sans-serif`;
+        ctx.fillStyle = item.color;
+        ctx.fillText(item.text, item.x, item.y);
       }
 
       zoomDisplay.textContent = `${Math.round(scale * 100)}%`;
       updateUndoRedoUI();
+      saveBoard();
     }
 
     function getTransformedPos(clientX, clientY) {
@@ -405,12 +541,56 @@
       };
     }
 
+    function handleCanvasClick(clientX, clientY) {
+      if (currentMode === 'text') {
+        commitText();
+        const rect = canvas.getBoundingClientRect();
+        pendingTextCoords = getTransformedPos(clientX, clientY);
+
+        textInputOverlay.style.left = `${clientX - rect.left}px`;
+        textInputOverlay.style.top = `${clientY - rect.top}px`;
+        textInputOverlay.style.fontSize = `${currentSize * 2.5 * scale}px`;
+        textInputOverlay.style.color = currentColor;
+        textInputOverlay.style.display = 'block';
+        textInputOverlay.value = '';
+        textInputOverlay.focus();
+      }
+    }
+
+    function commitText() {
+      if (pendingTextCoords && textInputOverlay.value.trim() !== '') {
+        textElements.push({
+          text: textInputOverlay.value,
+          x: pendingTextCoords.x,
+          y: pendingTextCoords.y,
+          color: currentColor,
+          size: currentSize
+        });
+        redoStack = [];
+        redraw();
+      }
+      textInputOverlay.style.display = 'none';
+      pendingTextCoords = null;
+    }
+
+    textInputOverlay.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        commitText();
+      }
+    });
+
     function startDrawing(clientX, clientY) {
+      if (currentMode === 'text') {
+        handleCanvasClick(clientX, clientY);
+        return;
+      }
+
       isDrawing = true;
       const pos = getTransformedPos(clientX, clientY);
 
       currentStroke = {
         mode: currentMode,
+        penType: currentPenType,
         color: currentColor,
         size: currentSize,
         points: [pos]
@@ -434,13 +614,11 @@
       currentStroke = null;
     }
 
-    // Mouse Listeners
     canvas.addEventListener('mousedown', (e) => startDrawing(e.clientX, e.clientY));
     canvas.addEventListener('mousemove', (e) => draw(e.clientX, e.clientY));
     canvas.addEventListener('mouseup', stopDrawing);
     canvas.addEventListener('mouseleave', stopDrawing);
 
-    // Touch Listeners with Pinch-to-Zoom
     canvas.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) {
         startDrawing(e.touches[0].clientX, e.touches[0].clientY);
@@ -472,6 +650,7 @@
         offsetY = pinchCenter.y - (pinchCenter.y - initialOffsetY) * (newScale / initialScale);
         scale = newScale;
 
+        updateEraserCursor();
         redraw();
       }
     }, { passive: false });
@@ -485,7 +664,6 @@
       }
     });
 
-    // Mouse Wheel Zooming
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
 
@@ -504,12 +682,13 @@
         scale = newScale;
       }
 
+      updateEraserCursor();
       redraw();
     }, { passive: false });
 
-    // Zoom Controls
     function zoomCanvas(factor) {
       scale = Math.min(Math.max(0.1, scale * factor), 10);
+      updateEraserCursor();
       redraw();
     }
 
@@ -519,31 +698,40 @@
       scale = 1;
       offsetX = 0;
       offsetY = 0;
+      updateEraserCursor();
       redraw();
     });
 
-    // Undo / Redo
     function undo() {
+      commitText();
       if (strokes.length > 0) {
-        redoStack.push(strokes.pop());
+        redoStack.push({ type: 'stroke', item: strokes.pop() });
+        redraw();
+      } else if (textElements.length > 0) {
+        redoStack.push({ type: 'text', item: textElements.pop() });
         redraw();
       }
     }
 
     function redo() {
       if (redoStack.length > 0) {
-        strokes.push(redoStack.pop());
+        const last = redoStack.pop();
+        if (last.type === 'stroke') {
+          strokes.push(last.item);
+        } else if (last.type === 'text') {
+          textElements.push(last.item);
+        }
         redraw();
       }
     }
 
     function updateUndoRedoUI() {
-      undoBtn.disabled = strokes.length === 0;
+      undoBtn.disabled = strokes.length === 0 && textElements.length === 0;
       redoBtn.disabled = redoStack.length === 0;
     }
 
-    // Keyboard Shortcuts
     window.addEventListener('keydown', (e) => {
+      if (document.activeElement === textInputOverlay) return;
       if (e.ctrlKey || e.metaKey) {
         if (e.key === 'z' || e.key === 'Z') {
           if (e.shiftKey) redo();
@@ -559,38 +747,67 @@
     undoBtn.addEventListener('click', undo);
     redoBtn.addEventListener('click', redo);
 
+    newBoardBtn.addEventListener('click', () => {
+      commitText();
+      if (confirm("Create a new whiteboard? Unsaved progress will be cleared.")) {
+        strokes = [];
+        textElements = [];
+        redoStack = [];
+        scale = 1;
+        offsetX = 0;
+        offsetY = 0;
+        localStorage.removeItem('kanha_whiteboard_data');
+        redraw();
+      }
+    });
+
     colorPicker.addEventListener('input', (e) => {
       currentColor = e.target.value;
+      if (currentMode === 'erase') setMode('draw');
+    });
+
+    penTypeSelect.addEventListener('change', (e) => {
+      currentPenType = e.target.value;
       setMode('draw');
     });
 
     lineWidthInput.addEventListener('input', (e) => {
-      currentSize = e.target.value;
+      currentSize = parseInt(e.target.value, 10);
       sizeDisplay.textContent = `${currentSize}px`;
+      updateEraserCursor();
     });
 
     function setMode(mode) {
+      commitText();
       currentMode = mode;
-      if (mode === 'draw') {
-        drawBtn.classList.add('active');
-        eraseBtn.classList.remove('active');
-      } else {
-        eraseBtn.classList.add('active');
-        drawBtn.classList.remove('active');
-      }
+      drawBtn.classList.remove('active');
+      eraseBtn.classList.remove('active');
+      textBtn.classList.remove('active');
+
+      if (mode === 'draw') drawBtn.classList.add('active');
+      if (mode === 'erase') eraseBtn.classList.add('active');
+      if (mode === 'text') textBtn.classList.add('active');
+
+      updateEraserCursor();
     }
 
     drawBtn.addEventListener('click', () => setMode('draw'));
     eraseBtn.addEventListener('click', () => setMode('erase'));
+    textBtn.addEventListener('click', () => setMode('text'));
 
     clearBtn.addEventListener('click', () => {
+      commitText();
       strokes = [];
+      textElements = [];
       redoStack = [];
       redraw();
     });
 
     window.addEventListener('resize', resizeCanvas);
-    window.onload = resizeCanvas;
+    window.onload = () => {
+      loadSavedBoard();
+      resizeCanvas();
+    };
   </script>
 
 </body>

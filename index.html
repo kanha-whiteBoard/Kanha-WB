@@ -1,382 +1,152 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <link rel="icon" type="image/png" href="favicon.png">
-  <meta name="google-site-verification" content="4F5oYl7QHzxxEuLHAk_KVVy4QTKL3F2bMMgd8yzsJsc" />
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-  <title>Infinite Whiteboard</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    <link rel="icon" type="image/png" href="favicon.png">
+    <meta name="google-site-verification" content="4F5oY17QHzxxEuLHAk_KVVy4QTKL3F2bMMgd8yzsJsc" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Infinite Whiteboard</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
 
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      overflow: hidden;
-      background-color: #e5e7eb;
-      display: flex;
-      flex-direction: column;
-      height: 100vh;
-      touch-action: none;
-    }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            overflow: hidden;
+            background-color: #e5e7eb;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            touch-action: none;
+        }
 
-    .toolbar {
-      background-color: #ffffff;
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-      z-index: 10;
-      flex-wrap: wrap;
-    }
+        #toolbar {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            background-color: #ffffff;
+            border-bottom: 1px solid #ccc;
+            z-index: 10;
+        }
 
-    .tool-group {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+        #container {
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
 
-    .tool-group label {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #374151;
-    }
-
-    input[type="color"] {
-      border: none;
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      cursor: pointer;
-      background: none;
-    }
-
-    input[type="range"] {
-      width: 80px;
-      cursor: pointer;
-    }
-
-    button {
-      padding: 8px 12px;
-      border: none;
-      border-radius: 6px;
-      background-color: #2563eb;
-      color: #ffffff;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.2s, opacity 0.2s;
-    }
-
-    button:hover {
-      background-color: #1d4ed8;
-    }
-
-    button:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-    }
-
-    button.secondary {
-      background-color: #e5e7eb;
-      color: #374151;
-    }
-
-    button.secondary:hover {
-      background-color: #d1d5db;
-    }
-
-    button.active {
-      background-color: #111827;
-      color: #ffffff;
-    }
-
-    .canvas-container {
-      flex: 1;
-      position: relative;
-      background-color: #ffffff;
-      overflow: hidden;
-    }
-
-    canvas {
-      display: block;
-      cursor: crosshair;
-      touch-action: none;
-    }
-  </style>
+        canvas {
+            display: block;
+            touch-action: none;
+        }
+    </style>
 </head>
 <body>
 
-  <div class="toolbar">
-    <div class="tool-group">
-      <label for="colorPicker">Color:</label>
-      <input type="color" id="colorPicker" value="#000000">
+    <div id="toolbar">
+        <input type="color" id="colorPicker" value="#000000">
+        <input type="range" id="lineWidth" min="1" max="50" value="5">
+        <span id="sizeDisplay">5px</span>
+        <button id="drawBtn">Draw</button>
+        <button id="eraseBtn">Erase</button>
+        <button id="clearBtn">Clear</button>
+        <button id="undoBtn">Undo</button>
+        <button id="redoBtn">Redo</button>
+        <button id="zoomInBtn">+</button>
+        <button id="zoomOutBtn">-</button>
+        <button id="resetZoomBtn">Reset Zoom</button>
+        <span id="zoomDisplay">100%</span>
     </div>
 
-    <div class="tool-group">
-      <label for="lineWidth">Size:</label>
-      <input type="range" id="lineWidth" min="1" max="50" value="5">
-      <span id="sizeDisplay">5px</span>
+    <div id="container">
+        <canvas id="whiteboard"></canvas>
     </div>
 
-    <div class="tool-group">
-      <button id="drawBtn" class="active">Draw</button>
-      <button id="eraseBtn" class="secondary">Erase</button>
-      <button id="undoBtn" class="secondary" title="Ctrl+Z">Undo</button>
-      <button id="redoBtn" class="secondary" title="Ctrl+Y">Redo</button>
-      <button id="clearBtn" class="secondary">Clear</button>
-    </div>
+    <script>
+        // 1. Element Declarations
+        const canvas = document.getElementById('whiteboard');
+        const ctx = canvas.getContext('2d');
+        const container = document.getElementById('container');
 
-    <div class="tool-group">
-      <button id="zoomOutBtn" class="secondary">Zoom -</button>
-      <span id="zoomDisplay" style="font-size:0.85rem; font-weight:600;">100%</span>
-      <button id="zoomInBtn" class="secondary">Zoom +</button>
-      <button id="resetZoomBtn" class="secondary">Reset</button>
-    </div>
-  </div>
+        const colorPicker = document.getElementById('colorPicker');
+        const lineWidthInput = document.getElementById('lineWidth');
+        const sizeDisplay = document.getElementById('sizeDisplay');
+        const drawBtn = document.getElementById('drawBtn');
+        const eraseBtn = document.getElementById('eraseBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const undoBtn = document.getElementById('undoBtn');
+        const redoBtn = document.getElementById('redoBtn');
 
-  <div class="canvas-container" id="container">
-    <canvas id="whiteboard"></canvas>
-  </div>
+        const zoomInBtn = document.getElementById('zoomInBtn');
+        const zoomOutBtn = document.getElementById('zoomOutBtn');
+        const resetZoomBtn = document.getElementById('resetZoomBtn');
+        const zoomDisplay = document.getElementById('zoomDisplay');
 
-  <script>
-    const canvas = document.getElementById('whiteboard');
-    const ctx = canvas.getContext('2d');
-    const container = document.getElementById('container');
+        // 2. State Variables
+        let isDrawing = false;
+        let currentMode = 'draw';
+        let currentColor = '#000000';
+        let currentSize = 5;
+        let scale = 1;
 
-    const colorPicker = document.getElementById('colorPicker');
-    const lineWidthInput = document.getElementById('lineWidth');
-    const sizeDisplay = document.getElementById('sizeDisplay');
-    const drawBtn = document.getElementById('drawBtn');
-    const eraseBtn = document.getElementById('eraseBtn');
-    const clearBtn = document.getElementById('clearBtn');
-    const undoBtn = document.getElementById('undoBtn');
-    const redoBtn = document.getElementById('redoBtn');
+        // 3. Two-Finger Touch Pinch-to-Zoom Logic
+        let initialPinchDistance = null;
+        let initialScale = 1;
 
-    const zoomInBtn = document.getElementById('zoomInBtn');
-    const zoomOutBtn = document.getElementById('zoomOutBtn');
-    const resetZoomBtn = document.getElementById('resetZoomBtn');
-    const zoomDisplay = document.getElementById('zoomDisplay');
-
-    let isDrawing = false;
-    let currentMode = 'draw';
-    let currentColor = '#000000';
-    let currentSize = 5;
-
-    let scale = 1;
-    let offsetX = 0;
-    let offsetY = 0;
-
-    // Vector line storage
-    let strokes = [];
-    let redoStack = [];
-    let currentStroke = null;
-
-    function resizeCanvas() {
-      canvas.width = container.clientWidth || window.innerWidth;
-      canvas.height = container.clientHeight || window.innerHeight;
-      redraw();
-    }
-
-    function redraw() {
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      ctx.setTransform(scale, 0, 0, scale, offsetX, offsetY);
-
-      // Render vector strokes
-      for (const stroke of strokes) {
-        if (stroke.points.length < 2) continue;
-        ctx.beginPath();
-        ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
-        for (let i = 1; i < stroke.points.length; i++) {
-          ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+        function getTouchDistance(touches) {
+            const dx = touches[0].clientX - touches[1].clientX;
+            const dy = touches[0].clientY - touches[1].clientY;
+            return Math.hypot(dx, dy);
         }
-        ctx.lineWidth = stroke.size;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.strokeStyle = stroke.mode === 'erase' ? '#ffffff' : stroke.color;
-        ctx.stroke();
-      }
 
-      zoomDisplay.textContent = `${Math.round(scale * 100)}%`;
-      updateUndoRedoUI();
-    }
+        canvas.addEventListener('touchstart', (e) => {
+            if (e.touches.length === 2) {
+                e.preventDefault();
+                initialPinchDistance = getTouchDistance(e.touches);
+                initialScale = scale;
+            }
+        }, { passive: false });
 
-    function getTransformedPos(clientX, clientY) {
-      const rect = canvas.getBoundingClientRect();
-      return {
-        x: (clientX - rect.left - offsetX) / scale,
-        y: (clientY - rect.top - offsetY) / scale
-      };
-    }
+        canvas.addEventListener('touchmove', (e) => {
+            if (e.touches.length === 2 && initialPinchDistance) {
+                e.preventDefault();
+                const currentDistance = getTouchDistance(e.touches);
+                const zoomFactor = currentDistance / initialPinchDistance;
+                
+                let newScale = initialScale * zoomFactor;
+                newScale = Math.min(Math.max(newScale, 0.5), 5); // Restrict zoom range between 0.5x and 5x
+                
+                scale = newScale;
+                if (typeof redrawCanvas === 'function') {
+                    redrawCanvas();
+                }
+                if (zoomDisplay) {
+                    zoomDisplay.textContent = `${Math.round(scale * 100)}%`;
+                }
+            }
+        }, { passive: false });
 
-    function startDrawing(clientX, clientY) {
-      isDrawing = true;
-      const pos = getTransformedPos(clientX, clientY);
+        canvas.addEventListener('touchend', (e) => {
+            if (e.touches.length < 2) {
+                initialPinchDistance = null;
+            }
+        });
 
-      currentStroke = {
-        mode: currentMode,
-        color: currentColor,
-        size: currentSize,
-        points: [pos]
-      };
-
-      strokes.push(currentStroke);
-      redoStack = [];
-      redraw();
-    }
-
-    function draw(clientX, clientY) {
-      if (!isDrawing || !currentStroke) return;
-
-      const pos = getTransformedPos(clientX, clientY);
-      currentStroke.points.push(pos);
-      redraw();
-    }
-
-    function stopDrawing() {
-      isDrawing = false;
-      currentStroke = null;
-    }
-
-    // Mouse Listeners
-    canvas.addEventListener('mousedown', (e) => startDrawing(e.clientX, e.clientY));
-    canvas.addEventListener('mousemove', (e) => draw(e.clientX, e.clientY));
-    canvas.addEventListener('mouseup', stopDrawing);
-    canvas.addEventListener('mouseleave', stopDrawing);
-
-    // Touch Listeners
-    canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length === 1) {
-        startDrawing(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: true });
-
-    canvas.addEventListener('touchmove', (e) => {
-      if (e.touches.length === 1 && isDrawing) {
-        e.preventDefault();
-        draw(e.touches[0].clientX, e.touches[0].clientY);
-      }
-    }, { passive: false });
-
-    canvas.addEventListener('touchend', stopDrawing);
-
-    // Mouse Wheel Zooming
-    canvas.addEventListener('wheel', (e) => {
-      e.preventDefault();
-
-      if (e.shiftKey) {
-        offsetX -= e.deltaY;
-      } else {
-        const rect = canvas.getBoundingClientRect();
-        const mouseX = e.clientX - rect.left;
-        const mouseY = e.clientY - rect.top;
-
-        const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-        const newScale = Math.min(Math.max(0.1, scale * zoomFactor), 10);
-
-        offsetX = mouseX - (mouseX - offsetX) * (newScale / scale);
-        offsetY = mouseY - (mouseY - offsetY) * (newScale / scale);
-        scale = newScale;
-      }
-
-      redraw();
-    }, { passive: false });
-
-    // Zoom Controls
-    function zoomCanvas(factor) {
-      scale = Math.min(Math.max(0.1, scale * factor), 10);
-      redraw();
-    }
-
-    zoomInBtn.addEventListener('click', () => zoomCanvas(1.2));
-    zoomOutBtn.addEventListener('click', () => zoomCanvas(0.8));
-    resetZoomBtn.addEventListener('click', () => {
-      scale = 1;
-      offsetX = 0;
-      offsetY = 0;
-      redraw();
-    });
-
-    // Undo / Redo
-    function undo() {
-      if (strokes.length > 0) {
-        redoStack.push(strokes.pop());
-        redraw();
-      }
-    }
-
-    function redo() {
-      if (redoStack.length > 0) {
-        strokes.push(redoStack.pop());
-        redraw();
-      }
-    }
-
-    function updateUndoRedoUI() {
-      undoBtn.disabled = strokes.length === 0;
-      redoBtn.disabled = redoStack.length === 0;
-    }
-
-    // Keyboard Shortcuts
-    window.addEventListener('keydown', (e) => {
-      if (e.ctrlKey || e.metaKey) {
-        if (e.key === 'z' || e.key === 'Z') {
-          if (e.shiftKey) redo();
-          else undo();
-          e.preventDefault();
-        } else if (e.key === 'y' || e.key === 'Y') {
-          redo();
-          e.preventDefault();
+        // 4. Canvas Resizing & Redraw Logic
+        function resizeCanvas() {
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientHeight;
+            if (typeof redrawCanvas === 'function') {
+                redrawCanvas();
+            }
         }
-      }
-    });
 
-    undoBtn.addEventListener('click', undo);
-    redoBtn.addEventListener('click', redo);
-
-    colorPicker.addEventListener('input', (e) => {
-      currentColor = e.target.value;
-      setMode('draw');
-    });
-
-    lineWidthInput.addEventListener('input', (e) => {
-      currentSize = e.target.value;
-      sizeDisplay.textContent = `${currentSize}px`;
-    });
-
-    function setMode(mode) {
-      currentMode = mode;
-      if (mode === 'draw') {
-        drawBtn.classList.add('active');
-        drawBtn.classList.remove('secondary');
-        eraseBtn.classList.add('secondary');
-        eraseBtn.classList.remove('active');
-      } else {
-        eraseBtn.classList.add('active');
-        eraseBtn.classList.remove('secondary');
-        drawBtn.classList.add('secondary');
-        drawBtn.classList.remove('active');
-      }
-    }
-
-    drawBtn.addEventListener('click', () => setMode('draw'));
-    eraseBtn.addEventListener('click', () => setMode('erase'));
-
-    clearBtn.addEventListener('click', () => {
-      strokes = [];
-      redoStack = [];
-      redraw();
-    });
-
-    window.addEventListener('resize', resizeCanvas);
-    window.onload = resizeCanvas;
-  </script>
-
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+    </script>
 </body>
 </html>

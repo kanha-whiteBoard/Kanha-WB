@@ -690,6 +690,45 @@
       }
     });
 
+    // --- Helper function to save file with System Dialog / Prompt ---
+    async function saveFileWithPicker(blob, defaultName, description, mimeType, extension) {
+      // Check if browser supports modern File System Access API
+      if ('showSaveFilePicker' in window) {
+        try {
+          const handle = await window.showSaveFilePicker({
+            suggestedName: defaultName,
+            types: [{
+              description: description,
+              accept: { [mimeType]: [extension] }
+            }]
+          });
+          const writable = await handle.createWritable();
+          await writable.write(blob);
+          await writable.close();
+          return;
+        } catch (err) {
+          if (err.name === 'AbortError') return; // User canceled the save dialog
+          console.warn('Native picker failed, falling back to download link:', err);
+        }
+      }
+
+      // Fallback for browsers that do not support showSaveFilePicker
+      let fileName = prompt('Enter a name for your file:', defaultName);
+      if (!fileName) return; // Cancelled by user
+      if (!fileName.endsWith(extension)) {
+        fileName += extension;
+      }
+
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.download = fileName;
+      link.href = url;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
     // --- Slide System Logic ---
     function saveCurrentSlideData() {
       slideDeck[currentSlideIdx] = {
@@ -730,16 +769,18 @@
     });
 
     // --- Export Options Menu Logic ---
-    exportJpgMenuItem.addEventListener('click', () => {
+    exportJpgMenuItem.addEventListener('click', async () => {
       menuDropdown.classList.remove('show');
       commitText();
-      const link = document.createElement('a');
-      link.download = `kanha-slide-${currentSlideIdx + 1}.jpg`;
-      link.href = canvas.toDataURL('image/jpeg', 0.95);
-      link.click();
+      
+      canvas.toBlob(async (blob) => {
+        if (blob) {
+          await saveFileWithPicker(blob, `kanha-slide-${currentSlideIdx + 1}.jpg`, 'JPEG Image', 'image/jpeg', '.jpg');
+        }
+      }, 'image/jpeg', 0.95);
     });
 
-    exportPdfMenuItem.addEventListener('click', () => {
+    exportPdfMenuItem.addEventListener('click', async () => {
       menuDropdown.classList.remove('show');
       commitText();
       saveCurrentSlideData();
@@ -761,19 +802,17 @@
       textElements = slideDeck[currentSlideIdx].textElements;
       redraw();
 
-      pdf.save('kanha-whiteboard-presentation.pdf');
+      const pdfArrayBuffer = pdf.output('arraybuffer');
+      const blob = new Blob([pdfArrayBuffer], { type: 'application/pdf' });
+      await saveFileWithPicker(blob, 'kanha-whiteboard-presentation.pdf', 'PDF Document', 'application/pdf', '.pdf');
     });
 
-    saveFileMenuItem.addEventListener('click', () => {
+    saveFileMenuItem.addEventListener('click', async () => {
       menuDropdown.classList.remove('show');
       saveCurrentSlideData();
-      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ slideDeck, currentSlideIdx }));
-      const downloadAnchor = document.createElement('a');
-      downloadAnchor.setAttribute("href", dataStr);
-      downloadAnchor.setAttribute("download", "kanha-board-project.json");
-      document.body.appendChild(downloadAnchor);
-      downloadAnchor.click();
-      downloadAnchor.remove();
+      const jsonStr = JSON.stringify({ slideDeck, currentSlideIdx }, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      await saveFileWithPicker(blob, 'kanha-board-project.json', 'JSON Project File', 'application/json', '.json');
     });
 
     loadFileMenuItem.addEventListener('click', () => {

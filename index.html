@@ -46,42 +46,6 @@
       touch-action: none;
     }
 
-    /* Privacy Overlay Lock Screen */
-    #privacyOverlay {
-      position: fixed;
-      top: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
-      background: #0f172a;
-      z-index: 9999;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      color: #ffffff;
-      gap: 15px;
-    }
-
-    #privacyOverlay input {
-      padding: 10px 16px;
-      font-size: 1rem;
-      border-radius: 8px;
-      border: 1px solid var(--panel-border);
-      outline: none;
-      text-align: center;
-    }
-
-    #privacyOverlay button {
-      padding: 8px 20px;
-      background-color: var(--primary);
-      color: white;
-      font-weight: 600;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-    }
-
     .app-header {
       position: absolute;
       top: 12px;
@@ -98,7 +62,7 @@
       padding: 8px 14px;
       border-radius: 16px;
       box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
-      max-width: 98vw;
+      max-width: 90vw;
       overflow-x: auto;
       white-space: nowrap;
       -webkit-overflow-scrolling: touch;
@@ -320,6 +284,86 @@
       text-align: center;
     }
 
+    /* Top Right Hamburger Menu */
+    .top-right-menu {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      z-index: 101;
+    }
+
+    .menu-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .menu-dropdown {
+      position: absolute;
+      top: 48px;
+      right: 0;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+      display: none;
+      flex-direction: column;
+      min-width: 180px;
+      overflow: hidden;
+      padding: 6px 0;
+    }
+
+    .menu-dropdown.show {
+      display: flex;
+    }
+
+    .menu-item {
+      padding: 10px 16px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .menu-item:hover {
+      background: var(--btn-hover);
+    }
+
+    /* Bottom Right Floating Fullscreen Button */
+    .fullscreen-btn-wrapper {
+      position: absolute;
+      bottom: 20px;
+      right: 20px;
+      z-index: 100;
+    }
+
+    .fullscreen-btn-wrapper button {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: var(--panel-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--panel-border);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+      padding: 0;
+    }
+
     .canvas-container {
       flex: 1;
       position: relative;
@@ -382,14 +426,6 @@
   </style>
 </head>
 <body>
-
-  <!-- Password Protection Screen -->
-  <div id="privacyOverlay">
-    <h2>🔒 Private Board Access</h2>
-    <p>Please enter your access password:</p>
-    <input type="password" id="passInput" placeholder="Enter password...">
-    <button id="unlockBtn">Unlock Board</button>
-  </div>
 
   <header class="app-header">
     <div class="brand">
@@ -491,14 +527,6 @@
 
     <div class="divider"></div>
 
-    <!-- Export Buttons -->
-    <div class="tool-group">
-      <button id="exportJpgBtn" title="Export current slide as JPG">JPG</button>
-      <button id="exportPdfBtn" title="Export all slides as PDF">PDF</button>
-    </div>
-
-    <div class="divider"></div>
-
     <div class="tool-group">
       <button id="undoBtn" title="Undo (Ctrl+Z)">
         <svg viewBox="0 0 24 24"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>
@@ -525,30 +553,37 @@
     </div>
   </header>
 
+  <!-- Top Right Dropdown Hamburger Menu -->
+  <div class="top-right-menu">
+    <button class="menu-btn" id="menuToggleBtn" title="Menu Options">
+      <svg viewBox="0 0 24 24" width="20" height="20"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="menu-dropdown" id="menuDropdown">
+      <div class="menu-item" id="exportJpgMenuItem">🖼️ Export Slide (JPG)</div>
+      <div class="menu-item" id="exportPdfMenuItem">📄 Export All (PDF)</div>
+      <div class="menu-item" id="saveFileMenuItem">💾 Save Project File (.json)</div>
+      <div class="menu-item" id="loadFileMenuItem">📂 Open / Load Project File</div>
+      <div class="menu-item" id="printMenuItem">🖨️ Print Board</div>
+    </div>
+  </div>
+
+  <!-- Bottom Right Floating Fullscreen Button -->
+  <div class="fullscreen-btn-wrapper">
+    <button id="fullscreenBtn" title="Toggle Fullscreen">
+      <svg viewBox="0 0 24 24" width="20" height="20">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+      </svg>
+    </button>
+  </div>
+
+  <input type="file" id="fileLoaderInput" accept=".json" style="display: none;">
+
   <div class="canvas-container" id="container">
     <canvas id="whiteboard"></canvas>
     <input type="text" id="textInputOverlay" placeholder="Type text...">
   </div>
 
   <script>
-    // --- Privacy Security Code ---
-    // Change '1234' to your preferred security password
-    const ACCESS_PASSWORD = "1234"; 
-
-    document.getElementById('unlockBtn').addEventListener('click', checkPass);
-    document.getElementById('passInput').addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') checkPass();
-    });
-
-    function checkPass() {
-      const enteredPass = document.getElementById('passInput').value;
-      if (enteredPass === ACCESS_PASSWORD) {
-        document.getElementById('privacyOverlay').style.display = 'none';
-      } else {
-        alert('Incorrect password. Access denied.');
-      }
-    }
-
     const canvas = document.getElementById('whiteboard');
     const ctx = canvas.getContext('2d');
     const container = document.getElementById('container');
@@ -576,12 +611,21 @@
     const resetZoomBtn = document.getElementById('resetZoomBtn');
     const zoomDisplay = document.getElementById('zoomDisplay');
 
-    // Slide State & Elements
+    // Slide Management Elements
     const prevSlideBtn = document.getElementById('prevSlideBtn');
     const nextSlideBtn = document.getElementById('nextSlideBtn');
     const slideDisplay = document.getElementById('slideDisplay');
-    const exportJpgBtn = document.getElementById('exportJpgBtn');
-    const exportPdfBtn = document.getElementById('exportPdfBtn');
+
+    // Menu & Fullscreen Controls
+    const menuToggleBtn = document.getElementById('menuToggleBtn');
+    const menuDropdown = document.getElementById('menuDropdown');
+    const exportJpgMenuItem = document.getElementById('exportJpgMenuItem');
+    const exportPdfMenuItem = document.getElementById('exportPdfMenuItem');
+    const saveFileMenuItem = document.getElementById('saveFileMenuItem');
+    const loadFileMenuItem = document.getElementById('loadFileMenuItem');
+    const printMenuItem = document.getElementById('printMenuItem');
+    const fileLoaderInput = document.getElementById('fileLoaderInput');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
 
     let slideDeck = [{ strokes: [], textElements: [] }];
     let currentSlideIdx = 0;
@@ -623,6 +667,29 @@
     let fadeAnimFrame = null;
     let selectionOpacity = 1.0;
 
+    // --- Hamburger Menu Dropdown Controls ---
+    menuToggleBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      menuDropdown.classList.toggle('show');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!menuDropdown.contains(e.target) && e.target !== menuToggleBtn) {
+        menuDropdown.classList.remove('show');
+      }
+    });
+
+    // --- Bottom Right Fullscreen Toggle ---
+    fullscreenBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(err => console.error(err));
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      }
+    });
+
     // --- Slide System Logic ---
     function saveCurrentSlideData() {
       slideDeck[currentSlideIdx] = {
@@ -657,14 +724,14 @@
       if (currentSlideIdx + 1 < slideDeck.length) {
         loadSlideData(currentSlideIdx + 1);
       } else {
-        // Add new blank slide
         slideDeck.push({ strokes: [], textElements: [] });
         loadSlideData(slideDeck.length - 1);
       }
     });
 
-    // --- Export Functions ---
-    exportJpgBtn.addEventListener('click', () => {
+    // --- Export Options Menu Logic ---
+    exportJpgMenuItem.addEventListener('click', () => {
+      menuDropdown.classList.remove('show');
       commitText();
       const link = document.createElement('a');
       link.download = `kanha-slide-${currentSlideIdx + 1}.jpg`;
@@ -672,7 +739,8 @@
       link.click();
     });
 
-    exportPdfBtn.addEventListener('click', () => {
+    exportPdfMenuItem.addEventListener('click', () => {
+      menuDropdown.classList.remove('show');
       commitText();
       saveCurrentSlideData();
       const { jsPDF } = window.jspdf;
@@ -681,7 +749,6 @@
       slideDeck.forEach((_, idx) => {
         if (idx > 0) pdf.addPage([canvas.width, canvas.height], 'landscape');
         
-        // Render each slide temporally onto canvas to extract PNG data
         strokes = slideDeck[idx].strokes;
         textElements = slideDeck[idx].textElements;
         redraw();
@@ -690,12 +757,52 @@
         pdf.addImage(imgData, 'PNG', 0, 0, canvas.width, canvas.height);
       });
 
-      // Restore active slide
       strokes = slideDeck[currentSlideIdx].strokes;
       textElements = slideDeck[currentSlideIdx].textElements;
       redraw();
 
       pdf.save('kanha-whiteboard-presentation.pdf');
+    });
+
+    saveFileMenuItem.addEventListener('click', () => {
+      menuDropdown.classList.remove('show');
+      saveCurrentSlideData();
+      const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ slideDeck, currentSlideIdx }));
+      const downloadAnchor = document.createElement('a');
+      downloadAnchor.setAttribute("href", dataStr);
+      downloadAnchor.setAttribute("download", "kanha-board-project.json");
+      document.body.appendChild(downloadAnchor);
+      downloadAnchor.click();
+      downloadAnchor.remove();
+    });
+
+    loadFileMenuItem.addEventListener('click', () => {
+      menuDropdown.classList.remove('show');
+      fileLoaderInput.click();
+    });
+
+    fileLoaderInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (event) => {
+        try {
+          const parsed = JSON.parse(event.target.result);
+          if (Array.isArray(parsed.slideDeck)) {
+            slideDeck = parsed.slideDeck;
+            currentSlideIdx = parsed.currentSlideIdx || 0;
+            loadSlideData(currentSlideIdx);
+          }
+        } catch (err) {
+          alert('Invalid project file format.');
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    printMenuItem.addEventListener('click', () => {
+      menuDropdown.classList.remove('show');
+      window.print();
     });
 
     function resetAutoDeselectTimer() {
